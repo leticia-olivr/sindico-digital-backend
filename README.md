@@ -2,6 +2,17 @@
 
 API do projeto acadêmico SíndicoDigital.
 
+## Integrantes
+
+| Nome | RA |
+| --- | --- |
+| Beatriz Sales Pagliani Correia da Cruz | 00000860053 |
+| Leticia Vitória Elias de Oliveira | 00000860050 |
+| Zarto Wagner de Andrade Junior | 00000859932 |
+| Alice da Silva Braz | 00000859878 |
+| Ana Clara Silva Brasil | 00000859933 |
+| Alexandre Vitor Hilario da Silva | 00000859885 |
+
 ## Tecnologias
 
 - Node.js 22 LTS
