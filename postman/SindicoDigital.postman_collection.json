@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SindicoDigital API",
-    "description": "Coleção da API SíndicoDigital. Importa no Postman ou no Insomnia.\n\n1. Suba a API (npm run dev). baseUrl padrão: http://localhost:3000.\n2. Rode npm run db:migrate e npm run db:seed.\n3. Faça um login. O token fica na variável token.\n4. Login de SINDICO grava sindicoId. Login de MORADOR grava moradorUsuarioId.\n5. Listar apartamentos grava unidadeId e condominioId.\n6. Criar categoria, ocorrência e comunicado grava os ids usados nos requests seguintes.\n\nSenha dos usuários de demonstração: Demo@123.\nadmin@sindicodigital.test, sindica@sindicodigital.test, morador1@sindicodigital.test, morador2@sindicodigital.test.",
+    "description": "Coleção da API SíndicoDigital. Importa no Postman ou no Insomnia.\n\n1. Suba a API (npm run dev). baseUrl padrão: http://localhost:3000.\n2. Rode npm run db:migrate e npm run db:seed.\n3. Faça um login. O token fica na variável token.\n4. Login de SINDICO grava sindicoId. Login de MORADOR grava moradorUsuarioId.\n5. Como ADMIN, liste ou crie condomínios para preencher condominioId.\n6. Listar apartamentos grava unidadeId e condominioId.\n7. Criar categoria, ocorrência e comunicado grava os ids usados nos requests seguintes.\n\nSenha dos usuários de demonstração: Demo@123.\nadmin@sindicodigital.test, sindica@sindicodigital.test, morador1@sindicodigital.test, morador2@sindicodigital.test.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -999,7 +999,92 @@
       ]
     },
     {
-      "name": "6. Categorias",
+      "name": "6. Condomínios",
+      "description": "Faça login como ADMIN para listar ou criar condomínios. As requisições gravam condominioId para cadastrar apartamentos ou associar síndicos.",
+      "item": [
+        {
+          "name": "Listar condomínios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/condominios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios"
+              ]
+            },
+            "description": "Grava em condominioId o ID do primeiro condomínio retornado, quando houver. Para usar outro condomínio, altere a variável com o ID desejado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const condominios = pm.response.json();",
+                  "  pm.test('Resposta contém uma lista de condomínios', () => pm.expect(condominios).to.be.an('array'));",
+                  "  if (condominios[0]?.id != null) {",
+                  "    pm.collectionVariables.set('condominioId', String(condominios[0].id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar condomínio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/condominios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "condominios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"POSTMAN-{{$guid}}\",\n  \"nome\": \"Residencial Postman {{$timestamp}}\"\n}"
+            },
+            "description": "Cria um condomínio com código único e grava seu ID em condominioId. A API retorna 409 se o código já existir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const { condominio } = pm.response.json();",
+                  "  pm.test('Resposta contém o condomínio criado', () => pm.expect(condominio).to.have.property('id'));",
+                  "  if (condominio?.id != null) {",
+                  "    pm.collectionVariables.set('condominioId', String(condominio.id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Categorias",
       "description": "Listar e consultar: qualquer autenticado. Criar, atualizar e excluir: ADMIN ou SINDICO.",
       "item": [
         {
@@ -1167,7 +1252,7 @@
       ]
     },
     {
-      "name": "7. Ocorrências",
+      "name": "8. Ocorrências",
       "description": "Exige autenticação. O morador só registra ocorrência em unidade à qual está vinculado. ADMIN vê todas. SINDICO vê as do condomínio que administra.",
       "item": [
         {
@@ -1331,7 +1416,7 @@
       ]
     },
     {
-      "name": "8. Comunicados",
+      "name": "9. Comunicados",
       "description": "Leitura: qualquer autenticado. Criar, editar e excluir: SINDICO ou ADMIN, e só o autor edita ou exclui.",
       "item": [
         {
@@ -1522,7 +1607,7 @@
       ]
     },
     {
-      "name": "9. Sessão",
+      "name": "10. Sessão",
       "item": [
         {
           "name": "Logout",
